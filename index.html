@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Unit 3 Week 1 Prove It | Dilations & Similarity</title>
+<style>
+  body{font-family:Arial,sans-serif;background:#f6f9fb;color:#1f2933;margin:0;line-height:1.6}
+  .wrap{max-width:960px;margin:0 auto;padding:24px}
+  .hero{background:#0f2d44;color:white;padding:24px;border-radius:12px}
+  .card{background:white;border-left:6px solid #2f80a8;padding:18px;margin-top:18px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .green{border-left-color:#3ca65c;background:#eefaf1}
+  .yellow{border-left-color:#f2b705;background:#fff8e6}
+  button{background:#0f2d44;color:white;border:0;border-radius:8px;padding:12px 18px;font-size:16px;cursor:pointer;margin-top:10px}
+  button:hover{background:#174766}
+  input,select{padding:10px;border:1px solid #b8c7d1;border-radius:6px;font-size:16px;max-width:280px;width:90%}
+  .hidden{display:none}
+  .feedback{font-weight:bold;margin-top:10px}
+  .correct{color:#227a3b}
+  .wrong{color:#b42318}
+  .question{border-top:1px solid #d6e6ef;padding-top:16px;margin-top:16px}
+  .complete{background:#eefaf1;border:3px solid #3ca65c;text-align:center;padding:24px;border-radius:14px}
+  .code{font-size:28px;font-weight:bold;color:#0f2d44;letter-spacing:2px}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>Geometry | Unit 3 | Week 1</h1>
+    <p>Prove It! — Dilations & Similarity Transformations</p>
+  </div>
+
+  <div id="start" class="card">
+    <h2>Start Your Prove It</h2>
+    <p>Enter your first and last name. You will answer 5 randomly generated questions. A completion code will appear only after all 5 questions are answered correctly.</p>
+    <input id="studentName" placeholder="First and last name" />
+    <br />
+    <button onclick="startActivity()">Start</button>
+    <p id="nameError" class="feedback wrong"></p>
+  </div>
+
+  <div id="quiz" class="card hidden">
+    <h2>Your Questions</h2>
+    <p>Answer each question. You may retry until each one is correct.</p>
+    <div id="questions"></div>
+  </div>
+
+  <div id="completion" class="complete hidden">
+    <h2>Unit 3 Week 1 Prove It Complete</h2>
+    <p><strong>Student:</strong> <span id="completeName"></span></p>
+    <p><strong>Completed:</strong> <span id="completeTime"></span></p>
+    <p><strong>Verification Code:</strong></p>
+    <p class="code" id="code"></p>
+    <p>Take a screenshot of this page and submit it in Canvas.</p>
+  </div>
+</div>
+
+<script>
+let student = "";
+let questions = [];
+let correct = [false,false,false,false,false];
+
+function rand(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function gcd(a,b){ return b ? gcd(b,a%b) : Math.abs(a); }
+function simplify(n,d){
+  let g=gcd(n,d);
+  return d/g===1 ? String(n/g) : `${n/g}/${d/g}`;
+}
+function clean(x){ return Number.isInteger(x) ? String(x) : x.toFixed(2); }
+
+function startActivity(){
+  student = document.getElementById("studentName").value.trim();
+  if(student.split(" ").length < 2){
+    document.getElementById("nameError").textContent = "Please enter your first and last name.";
+    return;
+  }
+  document.getElementById("start").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  generateQuestions();
+  renderQuestions();
+}
+
+function generateQuestions(){
+  questions = [
+    makeCoordinateQuestion(),
+    makeScaleQuestion(),
+    makeMeasurementQuestion(),
+    makeMissingSideQuestion(),
+    makeSimilarityQuestion()
+  ];
+}
+
+function makeCoordinateQuestion(){
+  let x = rand([-8,-6,-4,-2,2,3,4,5,6,8]);
+  let y = rand([-8,-6,-4,-2,2,3,4,5,6,8]);
+  let k = rand([2,3,0.5]);
+  return {
+    type:"text",
+    prompt:`1. Point A(${x}, ${y}) is dilated from the origin by a scale factor of ${k}. What are the coordinates of A′? Type as (x,y).`,
+    answer:`(${clean(x*k)},${clean(y*k)})`,
+    checker:v => normalize(v) === `(${clean(x*k)},${clean(y*k)})`,
+    feedback:`Correct answer: (${clean(x*k)}, ${clean(y*k)}).`
+  };
+}
+
+function makeScaleQuestion(){
+  let original = rand([4,5,6,8,10,12]);
+  let k = rand([2,3,4,0.5]);
+  let image = original*k;
+  return {
+    type:"number",
+    prompt:`2. A segment with length ${original} units is dilated to a segment with length ${clean(image)} units. What is the scale factor?`,
+    answer:k,
+    checker:v => Math.abs(parseFloat(v)-k) < .001,
+    feedback:`Correct answer: ${k}. Scale factor = image length ÷ original length.`
+  };
+}
+
+function makeMeasurementQuestion(){
+  let kind = rand(["perimeter","area","length"]);
+  let value = rand([6,8,10,12,15,20]);
+  let k = rand([2,3,4]);
+  let ans = kind==="area" ? value*k*k : value*k;
+  return {
+    type:"number",
+    prompt:`3. A figure has ${kind} ${value}. It is dilated by a scale factor of ${k}. What is the new ${kind}?`,
+    answer:ans,
+    checker:v => Math.abs(parseFloat(v)-ans) < .001,
+    feedback: kind==="area"
+      ? `Correct answer: ${ans}. Area is multiplied by k², so ${value} × ${k*k} = ${ans}.`
+      : `Correct answer: ${ans}. ${kind} is multiplied by k, so ${value} × ${k} = ${ans}.`
+  };
+}
+
+function makeMissingSideQuestion(){
+  let smallKnown = rand([3,4,5,6,8]);
+  let scale = rand([2,3,4]);
+  let largeKnown = smallKnown*scale;
+  let smallMissing = rand([5,7,9,10,12]);
+  let answer = smallMissing*scale;
+  return {
+    type:"number",
+    prompt:`4. Two figures are similar. A side of ${smallKnown} corresponds to ${largeKnown}. Another side on the smaller figure is ${smallMissing}. What is the corresponding side on the larger figure?`,
+    answer,
+    checker:v => Math.abs(parseFloat(v)-answer) < .001,
+    feedback:`Correct answer: ${answer}. The scale factor is ${largeKnown} ÷ ${smallKnown} = ${scale}.`
+  };
+}
+
+function makeSimilarityQuestion(){
+  let cases = [
+    {p:"Two triangles have two pairs of congruent corresponding angles. Which similarity rule proves they are similar?", a:"AA"},
+    {p:"Two triangles have all three pairs of corresponding sides proportional. Which similarity rule proves they are similar?", a:"SSS"},
+    {p:"Two triangles have two pairs of proportional corresponding sides and the included angles congruent. Which similarity rule proves they are similar?", a:"SAS"}
+  ];
+  let c = rand(cases);
+  return {
+    type:"select",
+    prompt:`5. ${c.p}`,
+    answer:c.a,
+    checker:v => v === c.a,
+    feedback:`Correct answer: ${c.a} similarity.`
+  };
+}
+
+function normalize(v){
+  return v.replace(/\s+/g,"").replace("−","-");
+}
+
+function renderQuestions(){
+  const box = document.getElementById("questions");
+  box.innerHTML = "";
+  questions.forEach((q,i)=>{
+    const div = document.createElement("div");
+    div.className = "question";
+    let input = q.type==="select"
+      ? `<select id="answer${i}">
+          <option value="">Choose one</option>
+          <option value="AA">AA</option>
+          <option value="SAS">SAS</option>
+          <option value="SSS">SSS</option>
+        </select>`
+      : `<input id="answer${i}" placeholder="Your answer" />`;
+    div.innerHTML = `
+      <p><strong>${q.prompt}</strong></p>
+      ${input}<br />
+      <button onclick="checkAnswer(${i})">Check</button>
+      <p id="feedback${i}" class="feedback"></p>
+    `;
+    box.appendChild(div);
+  });
+}
+
+function checkAnswer(i){
+  const val = document.getElementById(`answer${i}`).value.trim();
+  const fb = document.getElementById(`feedback${i}`);
+  if(questions[i].checker(val)){
+    correct[i] = true;
+    fb.textContent = "Correct!";
+    fb.className = "feedback correct";
+  } else {
+    fb.textContent = "Try again. Check your work carefully.";
+    fb.className = "feedback wrong";
+  }
+  if(correct.every(Boolean)) showCompletion();
+}
+
+function showCompletion(){
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("completion").classList.remove("hidden");
+  document.getElementById("completeName").textContent = student;
+  document.getElementById("completeTime").textContent = new Date().toLocaleString();
+  document.getElementById("code").textContent = makeCode();
+}
+
+function makeCode(){
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "U3W1-";
+  for(let i=0;i<6;i++) code += chars[Math.floor(Math.random()*chars.length)];
+  return code;
+}
+</script>
+</body>
+</html>
