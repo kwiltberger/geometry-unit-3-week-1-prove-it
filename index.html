@@ -91,16 +91,39 @@ function generateQuestions(){
   ];
 }
 
+function parsePoint(input) {
+  const cleaned = input
+    .replace(/\s+/g, "")
+    .replace("−", "-")
+    .replace(/[()]/g, "");
+
+  const parts = cleaned.split(",");
+  if (parts.length !== 2) return null;
+
+  const x = parseFloat(parts[0]);
+  const y = parseFloat(parts[1]);
+
+  if (isNaN(x) || isNaN(y)) return null;
+  return { x, y };
+}
+
 function makeCoordinateQuestion(){
   let x = rand([-8,-6,-4,-2,2,3,4,5,6,8]);
   let y = rand([-8,-6,-4,-2,2,3,4,5,6,8]);
   let k = rand([2,3,0.5]);
+  let correctX = x * k;
+  let correctY = y * k;
+
   return {
     type:"text",
     prompt:`1. Point A(${x}, ${y}) is dilated from the origin by a scale factor of ${k}. What are the coordinates of A′? Type as (x,y).`,
-    answer:`(${clean(x*k)},${clean(y*k)})`,
-    checker:v => normalize(v) === `(${clean(x*k)},${clean(y*k)})`,
-    feedback:`Correct answer: (${clean(x*k)}, ${clean(y*k)}).`
+    answer:`(${clean(correctX)},${clean(correctY)})`,
+    checker:v => {
+      const point = parsePoint(v);
+      if (!point) return false;
+      return Math.abs(point.x - correctX) < 0.001 && Math.abs(point.y - correctY) < 0.001;
+    },
+    feedback:`Correct answer: (${clean(correctX)}, ${clean(correctY)}).`
   };
 }
 
